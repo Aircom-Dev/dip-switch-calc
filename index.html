@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sumetzberger DIP Calculator</title>
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#16213e">
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Apple/iOS Specific Tags -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DIP Calc">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .container {
+    background: #16213e;
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    position: relative; /* Added for logo positioning */
+  }
+
+  /* Logo Styling */
+  .logo {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 70px; /* Adjust size as needed */
+    height: auto;
+    background: #fff; /* White background in case logo is transparent */
+    padding: 4px;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+    color: #ff7043;
+    margin-top: 10px; /* Slight adjustment for logo space */
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 24px;
+  }
+
+  .dip-package {
+    background: #2a2a3e;
+    border: 2px solid #444;
+    border-radius: 8px;
+    padding: 24px 16px 16px 40px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .dip-label {
+    position: absolute;
+    left: 8px;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    line-height: 1;
+  }
+
+  .dip-label .on { 
+    color: #4caf50; 
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .dip-label .off { 
+    color: #f44336; 
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .switches-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .switch-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .switch-track {
+    width: 28px;
+    height: 50px;
+    background: #1a1a2e;
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+    border: 1px solid #555;
+    transition: border-color 0.2s;
+  }
+
+  .switch-track:hover {
+    border-color: #ff7043;
+  }
+
+  .switch-slider {
+    width: 22px;
+    height: 22px;
+    background: #ccc;
+    border-radius: 3px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: top 0.2s ease, background 0.2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  .switch-track.on .switch-slider {
+    top: 2px;
+    background: #4caf50;
+  }
+
+  .switch-track.off .switch-slider {
+    top: 24px;
+    background: #f44336;
+  }
+
+  .switch-number {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #aaa;
+  }
+
+  .switch-value {
+    font-size: 0.65rem;
+    color: #666;
+  }
+
+  .value-display {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .value-label {
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 4px;
+  }
+
+  .hex-value {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #ff7043;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 4px;
+  }
+
+  .decimal-value {
+    font-size: 1rem;
+    color: #888;
+    margin-top: 4px;
+  }
+
+  .input-section {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .input-section label {
+    font-size: 0.85rem;
+    color: #aaa;
+  }
+
+  .input-section input {
+    width: 80px;
+    padding: 8px 12px;
+    font-size: 1.1rem;
+    font-family: 'Courier New', monospace;
+    background: #1a1a2e;
+    border: 2px solid #444;
+    border-radius: 6px;
+    color: #ff7043;
+    text-align: center;
+    text-transform: uppercase;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-section input:focus {
+    border-color: #ff7043;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    background: #ff7043;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn:hover {
+    background: #e64a19;
+  }
+
+  .btn-secondary {
+    background: #444;
+  }
+
+  .btn-secondary:hover {
+    background: #555;
+  }
+
+  .nibble-labels {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 8px;
+    font-size: 0.65rem;
+    color: #666;
+  }
+
+  .nibble-labels span {
+    width: 28px;
+    text-align: center;
+  }
+
+  /* Mobile portrait responsive adjustments */
+  @media (max-width: 400px) {
+    body {
+      padding: 10px;
+    }
+
+    .container {
+      padding: 20px 15px;
+    }
+
+    .logo {
+      width: 50px; /* Smaller logo on mobile */
+      top: 10px;
+      right: 10px;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      margin-top: 5px;
+    }
+
+    .subtitle {
+      font-size: 0.75rem;
+    }
+
+    .dip-package {
+      padding: 20px 10px 12px 32px;
+    }
+
+    .dip-label {
+      left: 6px;
+      top: 20px;
+      gap: 14px;
+      font-size: 0.65rem;
+    }
+
+    .switches-row {
+      gap: 3px;
+    }
+
+    .switch-track {
+      width: 22px;
+      height: 40px;
+    }
+
+    .switch-slider {
+      width: 18px;
+      height: 18px;
+    }
+
+    .switch-track.on .switch-slider {
+      top: 2px;
+    }
+
+    .switch-track.off .switch-slider {
+      top: 20px;
+    }
+
+    .switch-number {
+      font-size: 0.65rem;
+    }
+
+    .switch-value {
+      font-size: 0.55rem;
+    }
+
+    .nibble-labels span {
+      width: 22px;
+      font-size: 0.55rem;
+    }
+
+    .hex-value {
+      font-size: 2.5rem;
+    }
+
+    .input-section {
+      gap: 6px;
+    }
+
+    .input-section input {
+      width: 70px;
+      padding: 6px 10px;
+      font-size: 1rem;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Logo Image -->
+  <img src="logo.png" alt="Aircom Group" class="logo">
+  
+  <h1>DIP Switch Address</h1>
+  <p class="subtitle">8-bit binary → Hex (00–FF)</p>
+
+  <div class="dip-package">
+    <div class="dip-label">
+      <span class="on">ON</span>
+      <span class="off">OFF</span>
+    </div>
+
+    <div class="switches-row">
+      <div class="switch-unit" data-switch="1">
+        <div class="switch-track off" onclick="toggleSwitch(1)">
+          <div class="switch-slider"></div>
+        </div>
+        <span class="switch-number">1</span>
+        <span class="switch-value">0x01</span>
+      </div>
+      <div class="switch-unit" data-switch="2">
+        <div class="switch-track off" onclick="toggleSwitch(2)">
+          <div class="switch-slider"></div>
+        </div>
+        <span class="switch-number">2</span>
+        <span class="switch-value">0x02</span>
+      </div>
+      <div class="switch-unit" data-switch="3">
+        <div class="switch-track off" onclick="toggleSwitch(3)">
+          <div class="switch-slider"></div>
+        </div>
+        <span class="switch-number">3</span>
+        <span class="switch-value">0x04</span>
+      </div>
+      <div class="switch-unit" data-switch="4">
+        <div class="switch-track off" onclick="toggleSwitch(4)">
+          <div class="switch-slider"></div>
+        </div>
+        <span class="switch-number">4</span>
+        <span class="switch-value">0x08</span>
+      </div>
+      <div class="switch-unit" data-switch="5">
+        <div class="switch-track off" onclick="toggleSwitch(5)">
+          <div class="switch-slider"></div>
+        </div>
+        <span class="switch-number">5</span>
+        <span class="switch-value">0x10</span>
+      </div>
+      <div class="switch-unit" data-switch="6">
+        <div class="switch-track off" onclick="toggleSwitch(6)">
+          <div class="switch-slider"></div>
+        </div>
+        <span class="switch-number">6</span>
+        <span class="switch-value">0x20</span>
+      </div>
+      <div class="switch-unit" data-switch="7">
+        <div class="switch-track off" onclick="toggleSwitch(7)">
+          <div class="switch-slider"></div>
+        </div>
+        <span class="switch-number">7</span>
+        <span class="switch-value">0x40</span>
+      </div>
+      <div class="switch-unit" data-switch="8">
+        <div class="switch-track off" onclick="toggleSwitch(8)">
+          <div class="switch-slider"></div>
+        </div>
+        <span class="switch-number">8</span>
+        <span class="switch-value">0x80</span>
+      </div>
+    </div>
+
+    <div class="nibble-labels">
+      <span>1</span><span>2</span><span>3</span><span>4</span>
+      <span style="width:12px"></span>
+      <span>5</span><span>6</span><span>7</span><span>8</span>
+    </div>
+    <div style="text-align:center;font-size:0.6rem;color:#555;margin-top:4px;">
+      ← Low Nibble (2nd digit) &nbsp;&nbsp; High Nibble (1st digit) →
+    </div>
+  </div>
+
+  <div class="value-display">
+    <div class="value-label">Hex Address</div>
+    <div class="hex-value" id="hexDisplay">00</div>
+    <div class="decimal-value" id="decDisplay">Decimal: 0</div>
+  </div>
+
+  <div class="input-section">
+    <label for="hexInput">Set Address:</label>
+    <input type="text" id="hexInput" maxlength="2" placeholder="00" 
+           inputmode="numeric" autocomplete="off" autocapitalize="characters"
+           oninput="handleHexInput(this.value)">
+    <button class="btn" onclick="applyHex()">Apply</button>
+    <!-- <button class="btn btn-secondary" onclick="resetAll()">Reset</button> -->
+  </div>
+</div>
+
+<script>
+  const switches = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false };
+  const weights = { 1: 1, 2: 2, 3: 4, 4: 8, 5: 16, 6: 32, 7: 64, 8: 128 };
+
+  function toggleSwitch(num) {
+    switches[num] = !switches[num];
+    updateVisuals();
+    updateValue();
+  }
+
+  function updateVisuals() {
+    for (let i = 1; i <= 8; i++) {
+      const track = document.querySelector(`[data-switch="${i}"] .switch-track`);
+      if (switches[i]) {
+        track.classList.remove('off');
+        track.classList.add('on');
+      } else {
+        track.classList.remove('on');
+        track.classList.add('off');
+      }
+    }
+  }
+
+  function updateValue() {
+    let total = 0;
+    for (let i = 1; i <= 8; i++) {
+      if (switches[i]) total += weights[i];
+    }
+    const hex = total.toString(16).toUpperCase().padStart(2, '0');
+    document.getElementById('hexDisplay').textContent = hex;
+    document.getElementById('decDisplay').textContent = `Decimal: ${total}`;
+  }
+
+  function handleHexInput(val) {
+    val = val.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+    document.getElementById('hexInput').value = val;
+  }
+
+  function applyHex() {
+    let val = document.getElementById('hexInput').value.trim().toUpperCase();
+    if (!val) val = '00';
+    if (val.length > 2) val = val.slice(-2);
+
+    const num = parseInt(val, 16);
+    if (isNaN(num) || num < 0 || num > 255) {
+      alert('Please enter a valid hex value (00–FF)');
+      return;
+    }
+
+    for (let i = 1; i <= 8; i++) {
+      switches[i] = (num & weights[i]) !== 0;
+    }
+
+    updateVisuals();
+    updateValue();
+    document.getElementById('hexInput').value = '';
+  }
+
+  function resetAll() {
+    for (let i = 1; i <= 8; i++) switches[i] = false;
+    document.getElementById('hexInput').value = '';
+    updateVisuals();
+    updateValue();
+  }
+
+  const hexInput = document.getElementById('hexInput');
+  hexInput.addEventListener('focus', function() {
+    this.select();
+  });
+
+  hexInput.addEventListener('click', function() {
+    this.select();
+  });
+
+  hexInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') applyHex();
+  });
+
+  updateValue();
+    // Register Service Worker for PWA
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker registered'))
+        .catch(err => console.log('Service Worker failed', err));
+    });
+  }
+</script>
+</body>
+</html>
